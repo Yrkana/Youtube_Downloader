@@ -32,7 +32,7 @@ if [[ "$FORMAT" == *"Vidéo"* ]]; then
     notify_msg="Téléchargement vidéo…"
     TMP_FILE=$(mktemp --suffix=.mp4)
 
-    yt-dlp -f "bestvideo+bestaudio/best" -o "$TMP_FILE" "$URL" 2>/dev/null || {
+    yt-dlp --no-check-certificates -f "bestvideo+bestaudio/best" -o "$TMP_FILE" "$URL" 2>/dev/null || {
         zenity --error --title="$APP_NAME" --text="Téléchargement échoué" --width=400
         rm -f "$TMP_FILE"
         exit 1
@@ -55,7 +55,7 @@ else
     notify_msg="Téléchargement audio…"
     TMP_FILE=$(mktemp --suffix=.m4a)
 
-    yt-dlp -x --audio-format m4a -o "$TMP_FILE" "$URL" 2>/dev/null || {
+    yt-dlp --no-check-certificates -x --audio-format m4a -o "$TMP_FILE" "$URL" 2>/dev/null || {
         zenity --error --title="$APP_NAME" --text="Téléchargement échoué" --width=400
         rm -f "$TMP_FILE"
         exit 1
