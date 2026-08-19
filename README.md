@@ -16,11 +16,6 @@ Outil pour Linux — télécharger des vidéos YouTube et les convertir pour DaV
 
 Les trois commandes sont vérifiées au démarrage du téléchargeur.
 
-### Lanceur DaVinci Resolve
-
-- DaVinci Resolve installé à l'emplacement standard `/opt/resolve/bin/resolve`
-- Les pilotes GPU compatibles avec votre installation Resolve
-
 ## Installation
 
 Depuis le dossier du dépôt :
