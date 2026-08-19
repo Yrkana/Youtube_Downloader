@@ -2,7 +2,7 @@
 
 Deux outils indépendants pour Linux, pensés pour un poste KDE Plasma et un flux de travail DaVinci Resolve :
 
-1. **Téléchargeur YouTube** — interface graphique Zenity pour télécharger une vidéo puis la convertir en `.mov` DNxHR HQ, ou extraire l'audio en `.mp3`.
+1. **Téléchargeur YouTube** — interface graphique Zenity pour télécharger une vidéo puis la convertir en `.mov` DNxHR HQ, ou extraire l'audio en `.wav` PCM 48kHz (optimisé pour DaVinci Resolve Studio).
 2. **Lanceur DaVinci Resolve** — wrapper robuste qui démarre l'installation standard de DaVinci Resolve avec les variables d'environnement utiles.
 
 > Utilisez ces scripts uniquement pour des contenus que vous êtes autorisé à télécharger et à convertir, conformément aux conditions d'utilisation applicables.
@@ -14,10 +14,8 @@ Deux outils indépendants pour Linux, pensés pour un poste KDE Plasma et un flu
 - `yt-dlp`
 - `ffmpeg`
 - `zenity`
-- `libnotify` (facultatif mais recommandé pour les notifications `notify-send`)
-- `konsole` pour le raccourci KDE installé par le script
 
-Les trois commandes `yt-dlp`, `ffmpeg` et `zenity` sont vérifiées au démarrage du téléchargeur.
+Les trois commandes sont vérifiées au démarrage du téléchargeur.
 
 ### Lanceur DaVinci Resolve
 
@@ -39,7 +37,7 @@ Le script :
 - copie l'icône générique `youtube-downloader-icon.png` dans `~/.local/share/icons/` ;
 - rafraîchit le cache KDE avec `kbuildsycoca6`, ou `kbuildsycoca5` en repli.
 
-L'entrée du menu lance `konsole -e /usr/local/bin/youtube-downloader.sh`.
+L'entrée du menu lance directement le téléchargeur avec une interface graphique Zenity.
 
 ### Remplacer l'icône
 
@@ -55,7 +53,7 @@ Lancez-le depuis le menu des applications KDE, ou directement :
 /usr/local/bin/youtube-downloader.sh
 ```
 
-Collez l'URL, puis choisissez **Vidéo (.mov - DNxHR HQ)** ou **Audio (.mp3)**. Les fichiers sont enregistrés dans `~/Vidéos/YouTube` ou `~/Musique/YouTube`.
+Collez l'URL, choisissez le format (**Vidéo + Son .mov** ou **Son seul .wav**), puis sélectionnez le dossier de destination. Le fichier est téléchargé et converti automatiquement.
 
 ### Lanceur DaVinci Resolve
 
@@ -83,8 +81,7 @@ youtube-tools/
 ├── uninstall.sh
 ├── youtube-downloader-icon.png
 ├── README.md
-├── LICENSE
-└── .gitignore
+└── LICENSE
 ```
 
 ## Désinstallation
