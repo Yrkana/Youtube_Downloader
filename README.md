@@ -1,9 +1,8 @@
 # youtube-tools
 
-Deux outils indépendants pour Linux, pensés pour un poste KDE Plasma et un flux de travail DaVinci Resolve :
+Outil pour Linux — télécharger des vidéos YouTube et les convertir pour DaVinci Resolve Studio.
 
-1. **Téléchargeur YouTube** — interface graphique Zenity pour télécharger une vidéo puis la convertir en `.mov` DNxHR HQ, ou extraire l'audio en `.wav` PCM 48kHz (optimisé pour DaVinci Resolve Studio).
-2. **Lanceur DaVinci Resolve** — wrapper robuste qui démarre l'installation standard de DaVinci Resolve avec les variables d'environnement utiles.
+**Téléchargeur YouTube** — interface graphique Zenity pour télécharger une vidéo puis la convertir en `.mov` DNxHR HQ, ou extraire l'audio en `.wav` PCM 48kHz (optimisé pour DaVinci Resolve Studio).
 
 > Utilisez ces scripts uniquement pour des contenus que vous êtes autorisé à télécharger et à convertir, conformément aux conditions d'utilisation applicables.
 
@@ -55,14 +54,6 @@ Lancez-le depuis le menu des applications KDE, ou directement :
 
 Collez l'URL, choisissez le format (**Vidéo + Son .mov** ou **Son seul .wav**), puis sélectionnez le dossier de destination. Le fichier est téléchargé et converti automatiquement.
 
-### Lanceur DaVinci Resolve
-
-```bash
-./davinci-resolve-launcher.sh
-```
-
-Le wrapper accepte également des arguments et démarre Resolve en arrière-plan avec `nohup`. Le journal de lancement est écrit dans `/tmp/davinci-resolve-launcher.log`.
-
 ## Épingler le téléchargeur à la barre des tâches KDE Plasma
 
 1. Ouvrez le menu des applications et recherchez **Téléchargeur YouTube**.
@@ -76,7 +67,6 @@ Vous pouvez aussi faire glisser l'application depuis le menu vers le gestionnair
 ```text
 youtube-tools/
 ├── youtube-downloader.sh
-├── davinci-resolve-launcher.sh
 ├── install.sh
 ├── uninstall.sh
 ├── youtube-downloader-icon.png
