@@ -2,6 +2,13 @@
 set -euo pipefail
 
 APP_NAME="Téléchargeur YouTube"
+LOG_FILE="/tmp/youtube-downloader.log"
+
+log() {
+    echo "[$(date '+%H:%M:%S')] $1" | tee -a "$LOG_FILE"
+}
+
+log "=== Démarrage ==="
 
 for cmd in yt-dlp ffmpeg zenity; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -13,6 +20,8 @@ done
 URL=$(zenity --entry --title="$APP_NAME" --text="URL YouTube :" --width=500)
 [ -z "$URL" ] && exit 0
 
+log "URL: $URL"
+
 FORMAT=$(zenity --list --title="$APP_NAME" --text="Format :" --radiolist \
     --column="" --column="Format" \
     TRUE "Vidéo + Son (.mov)" \
@@ -21,58 +30,73 @@ FORMAT=$(zenity --list --title="$APP_NAME" --text="Format :" --radiolist \
 
 [ -z "$FORMAT" ] && exit 0
 
+log "Format: $FORMAT"
+
 OUTDIR=$(zenity --file-selection --directory --title="$APP_NAME - Dossier de destination" \
     --filename="$HOME/")
 
 [ -z "$OUTDIR" ] && exit 0
 
+log "Dossier: $OUTDIR"
+
 mkdir -p "$OUTDIR"
 
 if [[ "$FORMAT" == *"Vidéo"* ]]; then
-    notify_msg="Téléchargement vidéo…"
-    TMP_FILE=$(mktemp --suffix=.mp4)
+    log "Téléchargement vidéo..."
+    TMP_FILE="/tmp/yt_download.mkv"
+    rm -f "$TMP_FILE"
 
-    yt-dlp --no-check-certificates -f "bestvideo+bestaudio/best" -o "$TMP_FILE" "$URL" 2>/dev/null || {
+    if yt-dlp --no-check-certificates -f "bestvideo+bestaudio/best" -o "$TMP_FILE" "$URL" >> "$LOG_FILE" 2>&1; then
+        log "Téléchargement OK"
+    else
+        log "ERREUR: Téléchargement vidéo échoué"
         zenity --error --title="$APP_NAME" --text="Téléchargement échoué" --width=400
         rm -f "$TMP_FILE"
         exit 1
-    }
+    fi
 
-    FINAL_FILE="$OUTDIR/$(basename "$TMP_FILE" .mp4).mov"
-    zenity --info --title="$APP_NAME" --text="Conversion en MOV…" --width=400
+    FINAL_FILE="$OUTDIR/video.mov"
+    log "Conversion vers: $FINAL_FILE"
 
-    ffmpeg -i "$TMP_FILE" -c:v dnxhd -profile:v dnxhr_hq -c:a pcm_s16le "$FINAL_FILE" \
-        > /dev/null 2>&1 || {
+    if ffmpeg -y -i "$TMP_FILE" -c:v dnxhd -profile:v dnxhr_hq -c:a pcm_s16le "$FINAL_FILE" >> "$LOG_FILE" 2>&1; then
+        log "Conversion OK"
+        rm -f "$TMP_FILE"
+        zenity --info --title="$APP_NAME" --text="Enregistré :\n$FINAL_FILE" --width=500
+    else
+        log "ERREUR: Conversion échouée"
         zenity --error --title="$APP_NAME" --text="Conversion échouée" --width=400
-        rm -f "$TMP_FILE" "$FINAL_FILE"
+        rm -f "$TMP_FILE"
         exit 1
-    }
-
-    rm -f "$TMP_FILE"
-    zenity --info --title="$APP_NAME" --text="Enregistré :\n$FINAL_FILE" --width=500
+    fi
 
 else
-    notify_msg="Téléchargement audio…"
-    TMP_FILE=$(mktemp --suffix=.m4a)
+    log "Téléchargement audio..."
+    TMP_FILE="/tmp/yt_audio.mkv"
+    rm -f "$TMP_FILE"
 
-    yt-dlp --no-check-certificates -x --audio-format m4a -o "$TMP_FILE" "$URL" 2>/dev/null || {
+    if yt-dlp --no-check-certificates -f "bestaudio/best" -o "$TMP_FILE" "$URL" >> "$LOG_FILE" 2>&1; then
+        log "Téléchargement OK"
+    else
+        log "ERREUR: Téléchargement audio échoué"
         zenity --error --title="$APP_NAME" --text="Téléchargement échoué" --width=400
         rm -f "$TMP_FILE"
         exit 1
-    }
+    fi
 
-    FINAL_FILE="$OUTDIR/$(basename "$TMP_FILE" .m4a).wav"
-    zenity --info --title="$APP_NAME" --text="Conversion en WAV PCM 48kHz…" --width=400
+    FINAL_FILE="$OUTDIR/audio.wav"
+    log "Conversion vers: $FINAL_FILE"
 
-    ffmpeg -i "$TMP_FILE" -acodec pcm_s16le -ar 48000 "$FINAL_FILE" \
-        > /dev/null 2>&1 || {
+    if ffmpeg -y -i "$TMP_FILE" -acodec pcm_s16le -ar 48000 "$FINAL_FILE" >> "$LOG_FILE" 2>&1; then
+        log "Conversion OK"
+        rm -f "$TMP_FILE"
+        zenity --info --title="$APP_NAME" --text="Enregistré :\n$FINAL_FILE" --width=500
+    else
+        log "ERREUR: Conversion audio échouée"
         zenity --error --title="$APP_NAME" --text="Conversion échouée" --width=400
-        rm -f "$TMP_FILE" "$FINAL_FILE"
+        rm -f "$TMP_FILE"
         exit 1
-    }
-
-    rm -f "$TMP_FILE"
-    zenity --info --title="$APP_NAME" --text="Enregistré :\n$FINAL_FILE" --width=500
+    fi
 fi
 
+log "=== Terminé ==="
 exit 0
